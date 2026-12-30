@@ -1,0 +1,56 @@
+# xem lịch phòng <phong>
+* đặt biến ":TMP_phong" bằng <phong>
+* gửi "GET" đến "/api/booking/summary?roomid=${:TMP_phong}"
+
+# tra phòng bận từ <checkIn> đến <checkOut>
+* đặt biến ":TMP_checkIn" bằng <checkIn>
+* đặt biến ":TMP_checkOut" bằng <checkOut>
+* gửi "GET" đến "/api/booking/unavailable?checkin=${:TMP_checkIn}&checkout=${:TMP_checkOut}"
+
+# đọc booking theo id <bookingId>
+* đặt biến ":TMP_bookingId" bằng <bookingId>
+* thêm header "Cookie" là "token=${:SC_token}"
+* gửi "GET" đến "/api/booking/${:TMP_bookingId}"
+
+# lấy danh sách booking của phòng <phong>
+* đặt biến ":TMP_phong" bằng <phong>
+* thêm header "Cookie" là "token=${:SC_token}"
+* gửi "GET" đến "/api/booking?roomid=${:TMP_phong}"
+
+# tra phòng <phong>
+* đặt biến ":TMP_phong" bằng <phong>
+* gửi "GET" đến "/api/room/${:TMP_phong}"
+
+# đọc booking theo id <bookingId> với cookie <cookie>
+* đặt biến ":TMP_bookingId" bằng <bookingId>
+* thêm header "Cookie" là <cookie>
+* gửi "GET" đến "/api/booking/${:TMP_bookingId}"
+
+# lấy danh sách booking của phòng <phong> với cookie <cookie>
+* đặt biến ":TMP_phong" bằng <phong>
+* thêm header "Cookie" là <cookie>
+* gửi "GET" đến "/api/booking?roomid=${:TMP_phong}"
+
+# lấy danh sách booking không kèm roomid với cookie <cookie>
+* thêm header "Cookie" là <cookie>
+* gửi "GET" đến "/api/booking"
+
+# dùng token sai cho lần gọi tiếp theo
+* thêm header "Cookie" là "token=abc"
+
+# lấy danh sách booking không kèm roomid
+* lấy danh sách booking không kèm roomid với cookie "token=${:SC_token}"
+
+# tra phòng <phong> và yêu cầu trả về XML
+* thêm header "Accept" là "application/xml"
+* tra phòng <phong>
+
+# ghi nhớ lịch và danh sách booking của phòng <phong>
+* xem lịch phòng <phong>
+* lưu "$.bookings" vào biến ":SC_lichTruoc"
+* lấy danh sách booking của phòng <phong>
+* lưu "$.bookings" vào biến ":SC_danhSachTruoc"
+
+# ghi nhớ thông tin phòng <phong>
+* tra phòng <phong>
+* lưu "$" vào biến ":SC_phongTruoc"

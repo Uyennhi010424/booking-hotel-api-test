@@ -1,0 +1,16 @@
+{
+    "files.associations": {
+        "*.spec": "gauge",
+        "*.cpt": "gauge"
+    },
+    "[markdown]": {
+        "editor.wordWrap": "off"
+    },
+    "terminal.integrated.profiles.windows": {
+        "PowerShell UTF-8": {
+            "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "args": ["-NoExit", "-Command", "chcp 65001 | Out-Null"]
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "PowerShell UTF-8"
+}

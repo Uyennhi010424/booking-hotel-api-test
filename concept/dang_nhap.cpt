@@ -1,0 +1,6 @@
+# đăng nhập admin và lưu token vào biến <bien>
+* đặt trường body "username" kiểu "chuỗi" là "${:adminUsername}"
+* đặt trường body "password" kiểu "chuỗi" là "${:adminPassword}"
+* gửi "POST" đến "/api/auth/login"
+* kiểm tra status bằng "200"
+* lưu cookie "token" vào biến <bien>

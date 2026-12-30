@@ -1,0 +1,18 @@
+# tạo phòng tạm và lưu roomid vào biến <bien>
+* thêm header "Cookie" là "token=${:SC_token}"
+* đặt trường body "roomName" kiểu "chuỗi" là "QC-:now_[+0+0+0]_[yyMMddHHmmssSSS]"
+* đặt trường body "type" kiểu "chuỗi" là "Single"
+* đặt trường body "accessible" kiểu "json" là "false"
+* đặt trường body "description" kiểu "chuỗi" là "Phong tam cho test API"
+* đặt trường body "image" kiểu "chuỗi" là "/images/room1.jpg"
+* đặt trường body "roomPrice" kiểu "json" là "100"
+* đặt trường body "features" kiểu "json" là "[\"WiFi\"]"
+* gửi "POST" đến "/api/room"
+* kiểm tra status bằng "201"
+* lưu "$.roomid" vào biến <bien>
+
+# xóa phòng tạm <phong>
+* đặt biến ":TMP_phong" bằng <phong>
+* thêm header "Cookie" là "token=${:SC_token}"
+* gửi "DELETE" đến "/api/room/${:TMP_phong}"
+* kiểm tra status bằng "202"
