@@ -1,0 +1,103 @@
+:root {
+  color-scheme: light;
+  --nen: #f5f5f5; --giay: #fff; --chu: #1a1a1a; --mo: #5d5d5d; --ke: #ccc;
+  --xanh: #0b6b9c; --dat: #0c7a63; --dat-nen: #27caa9; --truot: #c4222c; --truot-nen: #fbdcdc;
+}
+header.top .project { font-size: 1.15rem; }
+.report_test-result.specs .fail.spec-filter::before { content: "Fail"; }
+.report_test-result.specs .pass.spec-filter::before { content: "Pass"; }
+.report_test-result.specs .skip.spec-filter::before { content: "Chưa chạy"; }
+.report_test-result.scenarios > div { cursor: pointer; }
+.details .content { color: var(--chu); font-size: 15px; line-height: 1.5; }
+.details .content h2 { margin: 28px 0 12px; font-size: 1.25rem; }
+#tong > h2:first-child { margin-top: 12px; }
+.details a { color: var(--xanh); }
+.curr-spec { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.curr-spec:after { display: none; }
+.curr-spec a { color: #f5c10e; font-size: 0.9rem; }
+.spec-list li .scenarioname { float: none; display: block; width: auto; }
+.spec-list a { text-decoration: none; }
+.details p { margin: 0 0 6px; }
+.details .bang-api { width: 100%; border: 1px solid var(--ke); }
+.details .bang-api th { background: #333; color: #fff; font-weight: 600; text-align: center; white-space: nowrap; }
+.details .bang-api th, .details .bang-api td { padding: 7px 12px; }
+.details .bang-api td.so { width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+.details .bang-api td.co-loi { background: var(--truot-nen); color: var(--truot); font-weight: 600; }
+.details .bang-api tfoot td { background: #f0f0f0; font-weight: 700; }
+.bang-api button { padding: 0; border: 0; background: none; text-align: left; white-space: pre-wrap; }
+.bang-api button:hover { color: var(--xanh); text-decoration: underline; }
+.details button, .loc input { font: inherit; color: inherit; cursor: pointer; }
+dl, dd { margin: 0; }
+dd, summary, li { min-width: 0; overflow-wrap: anywhere; }
+.mo { color: var(--mo); font-size: 14px; font-weight: 400; }
+.canh-bao { color: var(--truot); font-weight: 600; }
+.cuon { overflow-x: auto; margin-bottom: 12px; }
+.loc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.loc button, .loc input, .chon button, .xem-kt { background: var(--giay); border: 1px solid var(--ke); border-radius: 6px; padding: 7px 14px; }
+.loc input { flex: 1 1 200px; min-width: 0; cursor: text; }
+.details button[aria-pressed="true"] { background: #333; border-color: #333; color: #fff; }
+:focus-visible { outline: 3px solid #0085c9; outline-offset: 2px; }
+.nhom { margin-top: 24px; }
+.nhom h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin: 0 0 8px; font-size: 16px; white-space: pre-wrap; }
+.muc { background: var(--giay); border: 1px solid var(--ke); border-top-width: 0; padding: 14px 18px; }
+.nhom h3 + .muc { border-top-width: 1px; }
+.dau-muc { display: flex; gap: 12px; align-items: flex-start; }
+.nhan { flex: none; display: inline-block; min-width: 52px; text-align: center; padding: 1px 8px; border-radius: 4px; font-size: 14px; font-weight: 600; background: #e8edef; color: var(--mo); }
+.nhan.pass { background: var(--dat-nen); color: #06382d; }
+.nhan.fail { background: #d8323c; color: #fff; }
+.so-sanh { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 8px 0 8px 64px; }
+.so-sanh dt { color: var(--mo); }
+.so-sanh .fail { color: var(--truot); font-weight: 600; }
+.so-sanh .pass { color: var(--dat); }
+.minh-chung { margin-left: 64px; }
+summary { display: list-item; cursor: pointer; }
+.minh-chung > summary { color: var(--xanh); width: fit-content; }
+.luot { margin: 10px 0; padding-left: 14px; border-left: 2px solid var(--ke); }
+.trao-doi { margin: 8px 0 14px; }
+.ten-tin { display: block; color: var(--mo); font-size: 13px; }
+pre.tin { margin: 2px 0 6px; padding: 8px 10px; background: var(--nen); border-radius: 4px; font: 13px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+pre.do { background: #fdeeee; }
+.hook, .loi-spec { padding: 10px 14px; margin: 10px 0; border-radius: 6px; background: var(--truot-nen); color: var(--truot); }
+.gioi-thieu { margin-bottom: 24px; }
+.gioi-thieu ul { margin: 0; padding: 8px 0 0 20px; }
+.the { background: var(--giay); border: 1px solid var(--ke); border-radius: 8px; margin-bottom: 12px; padding: 0 20px; }
+.the[open] { padding-bottom: 20px; }
+.the > summary { display: flex; gap: 14px; align-items: center; padding: 14px 0; list-style: none; }
+.the > summary::-webkit-details-marker { display: none; }
+.the > summary::after { content: "Xem"; margin-left: auto; color: var(--xanh); font-size: 14px; }
+.the[open] > summary::after { content: "Thu gọn"; }
+#specificationContainer .the h2 { margin: 0; padding: 0; border: 0; font-size: 16px; line-height: 1.35; color: inherit; }
+.the .so-sanh { margin: 0 0 16px; }
+.mo-ta { margin-bottom: 10px; }
+.chon { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+.chon button { padding: 4px 10px; font-size: 14px; overflow-wrap: anywhere; text-align: left; }
+.chon button::before { content: "✓ "; color: var(--dat); font-weight: 700; }
+.chon button.fail::before { content: "✕ "; color: var(--truot); }
+.chon button[aria-pressed="true"]::before { color: inherit; }
+.du-lieu { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 14px; }
+.du-lieu dt { color: var(--mo); font-size: 13px; }
+.du-lieu dd { overflow-wrap: anywhere; }
+ol { margin: 0; padding: 0; list-style: none; }
+.chang { margin: 14px 0 4px; color: var(--mo); }
+.chang:first-child { margin-top: 0; }
+.buoc { display: flex; gap: 10px; padding: 5px 0; }
+.dau { flex: none; width: 1.1em; font-weight: 700; color: var(--mo); }
+.dau::before { content: "–"; }
+.pass > .dau { color: var(--dat); }
+.pass > .dau::before { content: "✓"; }
+.fail > .dau { color: var(--truot); }
+.fail > .dau::before { content: "✕"; }
+.cau { min-width: 0; flex: 1; }
+.cau > b { font-weight: 600; }
+.vi-sao { color: var(--truot); font-weight: 600; }
+.phu { margin: 10px 0; }
+.phu > summary { color: var(--mo); font-size: 14px; width: fit-content; }
+.phu > ol { padding: 6px 0 0 16px; }
+.kt { display: none; }
+.mo-kt .kt { display: block; }
+.xem-kt { margin-top: 8px; padding: 5px 12px; font-size: 14px; }
+@media (max-width: 1023px) {
+  .report_chart .chart { display: block; padding-top: 12px; }
+  .report-overview .report_test-results { margin-top: 36px; }
+  .so-sanh, .minh-chung { margin-left: 0; }
+}

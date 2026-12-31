@@ -1,0 +1,115 @@
+{{define "dau-trang"}}<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết quả test API đặt phòng</title>
+<link rel="icon" href="{{(toPath .BasePath "images/favicon.ico")}}">
+<link rel="stylesheet" href="{{(toPath .BasePath "css/open-sans.css")}}">
+<link rel="stylesheet" href="{{(toPath .BasePath "css/font-awesome.css")}}">
+<link rel="stylesheet" href="{{(toPath .BasePath "css/normalize.css")}}">
+<link rel="stylesheet" href="{{(toPath .BasePath "css/style.css")}}">
+<link rel="stylesheet" href="{{(toPath .BasePath "css/bao-cao.css")}}">
+</head>
+<body>
+<header class="top"><div class="header"><div class="container">
+<div class="logo"><a href="{{toPath .BasePath "index.html"}}"><img src="{{(toPath .BasePath "images/gaugeLogo.png")}}" alt="Gauge"></a></div>
+<h2 class="project"></h2>
+</div></div></header>
+<main class="main-container"><div class="container">
+<div class="report-overview" data-luc="{{.Timestamp}}">
+<div class="report_chart"><div class="chart"><svg id="pie-chart" data-results="{{.ScenarioSummary.Failed}},{{.ScenarioSummary.Passed}},{{.ScenarioSummary.Skipped}}">
+<path class="status failed" /><path class="shadow failed" data-status="failed"><title></title></path>
+<path class="status passed" /><path class="shadow passed" data-status="passed"><title></title></path>
+<path class="status skipped" /><path class="shadow skipped" data-status="skipped"><title></title></path>
+</svg></div></div>
+<div class="report_test-results">
+<div class="report_test-result specs">
+<div class="total-specs" title="Hiện tất cả file spec"><span class="txt">Tổng spec</span><span class="value">{{.Summary.Total}}</span></div>
+<div class="fail spec-filter" data-status="failed" title="Chỉ hiện file spec có Fail"><span class="value">{{.Summary.Failed}}</span></div>
+<div class="pass spec-filter" data-status="passed" title="Chỉ hiện file spec Pass hết"><span class="value">{{.Summary.Passed}}</span></div>
+<div class="skip spec-filter" data-status="skipped" title="Chỉ hiện file spec chưa chạy"><span class="value">{{.Summary.Skipped}}</span></div>
+</div>
+<div class="report_test-result scenarios">
+<div class="total-scenarios"><span class="txt">Tổng scenario</span><span class="value"></span></div>
+<div class="fail scenario-stats" data-status="failed"><span class="value"></span></div>
+<div class="pass scenario-stats" data-status="passed"><span class="value"></span></div>
+<div class="skip scenario-stats" data-status="skipped"><span class="value"></span></div>
+</div>
+</div>
+<div class="report_details"><ul></ul></div>
+</div>
+{{end}}
+
+{{define "ds-spec-ben-trai"}}<aside class="sidebar">
+<h3 class="title">Các file spec</h3>
+<div class="searchbar"><input id="searchSpecifications" placeholder="Tìm theo tên spec hoặc tag" aria-label="Tìm theo tên spec hoặc tag" type="text"><i class="fa fa-search"></i></div>
+<div id="listOfSpecifications"><ul id="scenarios" class="spec-list">
+{{range .Specs}}<a href="{{.ReportFile}}"{{if .Selected}} aria-current="page"{{end}}><li class="{{if .Failed}}failed{{else if .Skipped}}skipped{{else}}passed{{end}} spec-name{{if .Selected}} selected{{end}}"><span class="scenarioname">{{.SpecName | escapeHTML}}</span></li></a>
+{{end}}</ul></div>
+</aside>
+{{end}}
+
+{{define "cuoi-trang"}}
+</div></main>
+<footer class="footer"><div class="container"><p>Báo cáo do Gauge tạo ra sau khi chạy test</p></div></footer>
+<script src="{{(toPath .BasePath "js/jquery-3.8.0.min.js")}}"></script>
+<script src="{{(toPath .BasePath "js/auto-complete.min.js")}}"></script>
+<script src="{{(toPath .BasePath "js/clipboard.min.js")}}"></script>
+<script src="{{(toPath .BasePath "js/search_index.js")}}"></script>
+<script src="{{(toPath .BasePath "js/thong-tin.js")}}"></script>
+<script src="{{(toPath .BasePath "js/bao-cao.js")}}"></script>
+<script src="{{(toPath .BasePath "js/main.js")}}"></script>
+</body></html>
+{{end}}
+
+{{define "chu-cua-buoc"}}{{range .Fragments}}{{if eq .FragmentKind 0}}{{.Text | escapeHTML}}{{else}}<b>{{.Text | escapeHTML}}</b>{{end}}{{end}}{{end}}
+
+{{define "loi-hook"}}<div class="hook"><strong>Test bị dừng ở {{.HookName | escapeHTML}}:</strong> {{.ErrMsg | escapeHTML}}</div>{{end}}
+
+{{define "tin-nhan"}}{{range .}}<pre class="tin">{{. | escapeHTML}}</pre>{{end}}{{end}}
+
+{{define "ky-thuat"}}{{if eq .Kind "step"}}{{with .Step}}<li class="{{.Result.Status}}"><span class="dau"></span><span>{{template "chu-cua-buoc" .}}</span>{{if .Result.ErrorMessage}}<pre class="tin do">{{.Result.ErrorMessage | escapeHTML}}</pre>{{end}}{{template "tin-nhan" .Result.Messages}}</li>{{end}}{{else if eq .Kind "concept"}}{{with .Concept}}<li class="{{.ConceptStep.Result.Status}}"><span class="dau"></span><span>{{template "chu-cua-buoc" .ConceptStep}}</span><ul>{{range .Items}}{{template "ky-thuat" .}}{{end}}</ul></li>{{end}}{{end}}{{end}}
+
+{{define "muc"}}{{if eq .Kind "comment"}}<li class="chang">{{.Comment.Text | escapeHTML}}</li>{{else if eq .Kind "step"}}<li class="buoc {{.Step.Result.Status}}"><span class="dau"></span><div class="cau">{{template "chu-cua-buoc" .Step}}{{if or .Step.Result.ErrorMessage .Step.Result.Messages}}<details class="kt"><summary>Chi tiết kỹ thuật</summary><ul>{{template "ky-thuat" .}}</ul></details>{{end}}</div></li>{{else if eq .Kind "concept"}}<li class="buoc {{.Concept.ConceptStep.Result.Status}}"><span class="dau"></span><div class="cau">{{template "chu-cua-buoc" .Concept.ConceptStep}}<details class="kt"><summary>Chi tiết kỹ thuật</summary><ul>{{range .Concept.Items}}{{template "ky-thuat" .}}{{end}}</ul></details></div></li>{{end}}{{end}}
+
+{{define "thong-tin-luot"}}<h3>{{.Heading | escapeHTML}}</h3>{{range .Tags}}<i class="tag">{{. | escapeHTML}}</i>{{end}}{{if .IsScenarioTableDriven}}<i class="so-dong">{{.ScenarioTableRowIndex}}</i>{{with .ScenarioDataTable}}{{$h := .Headers}}{{range .Rows}}<dl class="du-lieu">{{range $c, $v := .Cells}}<div><dt>{{index $h $c | escapeHTML}}</dt><dd>{{$v | escapeHTML}}</dd></div>{{end}}</dl>{{end}}{{end}}{{end}}{{end}}
+
+{{define "indexPage"}}{{$o := (toOverview . "")}}{{$side := (toSidebar . "")}}{{template "dau-trang" $o}}
+<div class="specifications">
+{{template "ds-spec-ben-trai" $side}}
+<div class="details"><div class="content">
+<div id="tong"></div>
+{{with .BeforeSuiteHookFailure}}{{template "loi-hook" .}}{{end}}{{with .AfterSuiteHookFailure}}{{template "loi-hook" .}}{{end}}
+<div id="ds"></div>
+<div id="nguon" hidden>
+{{range $s := .SpecResults}}<section data-ten="{{$s.SpecHeading | escapeHTML}}" data-link="{{range $side.Specs}}{{if eq .SpecName $s.SpecHeading}}{{.ReportFile}}{{end}}{{end}}">
+{{range $s.Errors}}<p class="loi-spec">{{.Error | escapeHTML}}</p>{{end}}{{range $s.BeforeSpecHookFailures}}{{template "loi-hook" .}}{{end}}{{range $s.AfterSpecHookFailures}}{{template "loi-hook" .}}{{end}}
+{{range $s.Scenarios}}<article data-kq="{{.ExecutionStatus}}">{{template "thong-tin-luot" .}}<ul class="luong">{{range .Items}}{{template "ky-thuat" .}}{{end}}</ul>{{with .BeforeScenarioHookFailure}}{{template "loi-hook" .}}{{end}}{{with .AfterScenarioHookFailure}}{{template "loi-hook" .}}{{end}}</article>
+{{end}}</section>
+{{end}}</div>
+</div></div></div>
+{{template "cuoi-trang" $o}}{{end}}
+
+{{define "indexPageFailure"}}{{$o := (toOverview . "")}}{{template "dau-trang" $o}}
+<div class="details"><div class="content"><h2>Test chưa chạy được</h2>{{template "loi-hook" .BeforeSuiteHookFailure}}{{with .AfterSuiteHookFailure}}{{template "loi-hook" .}}{{end}}</div></div>
+{{template "cuoi-trang" $o}}{{end}}
+
+{{define "specPage"}}{{$o := (toOverview .SuiteRes .SpecRes.FileName)}}{{template "dau-trang" $o}}
+<div class="specifications">
+{{template "ds-spec-ben-trai" (toSidebar .SuiteRes .SpecRes.FileName)}}
+<div id="specificationContainer" class="details">
+{{with .SpecRes}}
+<header class="curr-spec"><h3 class="spec-head">{{.SpecHeading | escapeHTML}}</h3><a href="{{toPath $o.BasePath "index.html"}}">← Tất cả kết quả</a></header>
+<div class="content">
+<div class="gioi-thieu">{{.CommentsBeforeDatatable | parseMarkdown | sanitize}}</div>
+{{range .Errors}}<p class="loi-spec">{{.Error | escapeHTML}}</p>{{end}}{{range .BeforeSpecHookFailures}}{{template "loi-hook" .}}{{end}}{{range .AfterSpecHookFailures}}{{template "loi-hook" .}}{{end}}
+<div id="ds-spec">
+{{range .Scenarios}}<article data-kq="{{.ExecutionStatus}}" data-lai="{{.RetriesCount}}">{{template "thong-tin-luot" .}}
+{{with .BeforeScenarioHookFailure}}{{template "loi-hook" .}}{{end}}
+<details class="phu chuan-bi"><summary>Chuẩn bị trước khi chạy</summary><ol>{{range .Contexts}}{{template "muc" .}}{{end}}</ol></details>
+<ol class="cac-buoc">{{range .Items}}{{template "muc" .}}{{end}}</ol>
+<details class="phu don-dep"><summary>Dọn dữ liệu sau khi chạy</summary><ol>{{range .Teardowns}}{{template "muc" .}}{{end}}</ol></details>
+{{with .AfterScenarioHookFailure}}{{template "loi-hook" .}}{{end}}</article>
+{{end}}</div></div>{{end}}
+</div></div>
+{{template "cuoi-trang" $o}}{{end}}

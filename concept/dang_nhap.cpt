@@ -4,3 +4,6 @@
 * gửi "POST" đến "/api/auth/login"
 * kiểm tra status bằng "200"
 * lưu cookie "token" vào biến <bien>
+
+# đăng nhập admin
+* đăng nhập admin và lưu token vào biến ":SC_token"

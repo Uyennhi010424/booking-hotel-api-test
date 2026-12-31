@@ -42,6 +42,13 @@ public class ApiStep {
 
     private static final String SKIP = "__SKIP__";
     private static final String NULL = "__NULL__";
+    private static final String REASON_NOT_CHECKED = "không kiểm";
+    private static final Map<String, String> WORDS = Map.of(
+            "không gửi", SKIP, "gửi null", NULL, "để trống", "");
+    private static final Map<String, String> ROOMS = Map.of(
+            "tạm", ":SC_roomId", "tạm 2", ":SC_roomId2");
+    private static final Map<String, String> BOOKINGS = Map.of(
+            "A", ":SC_bookingA", "B", ":SC_bookingB", "mới", ":SC_bookingId");
     private static final Pattern VARIABLE = Pattern.compile("\\$\\{:(\\w+)}");
     private static final Pattern WHOLE_VARIABLE = Pattern.compile(":((?:SC|TMP)_\\w+)");
     private static final Pattern NOW = Pattern.compile(":now_\\[([+-]\\d+)([+-]\\d+)([+-]\\d+)]_\\[([^]]+)]");
@@ -129,6 +136,16 @@ public class ApiStep {
         saveVariable(name, resolve(value));
     }
 
+    @Step("đặt biến <tên> bằng số phòng <phòng>")
+    public void setRoomVariable(String name, String room) {
+        setVariable(name, ROOMS.getOrDefault(room, room));
+    }
+
+    @Step("đặt biến <tên> bằng mã booking <booking>")
+    public void setBookingVariable(String name, String booking) {
+        setVariable(name, BOOKINGS.getOrDefault(booking, booking));
+    }
+
     @Step("lưu <jsonpath> vào biến <tên>")
     public void saveJsonValue(String path, String name) {
         saveVariable(name, asText(read(path)));
@@ -185,7 +202,7 @@ public class ApiStep {
     @ContinueOnFailure
     @Step("kiểm tra lý do từ chối có <lý do>")
     public void checkReason(String reason) {
-        if (SKIP.equals(reason)) {
+        if (REASON_NOT_CHECKED.equals(reason)) {
             writeEvidence("-- Không kiểm lý do, chỉ ghi lại body ở trên");
             return;
         }
@@ -471,6 +488,9 @@ public class ApiStep {
     }
 
     private static String resolve(String text) {
+        if (WORDS.containsKey(text)) {
+            return WORDS.get(text);
+        }
         Matcher whole = WHOLE_VARIABLE.matcher(text);
         if (whole.matches()) {
             return variable(whole.group(1));
@@ -479,7 +499,9 @@ public class ApiStep {
         if (day.matches()) {
             return resolve(":now_[+" + day.group(1) + "+0+1]_[yyyy-MM-dd]");
         }
-        String result = VARIABLE.matcher(text)
+        String result = VARIABLE.matcher(text
+                        .replace("{phòng tạm}", "${:SC_roomId}")
+                        .replace("{booking A}", "${:SC_bookingA}"))
                 .replaceAll(match -> Matcher.quoteReplacement(variable(match.group(1))));
         result = NOW.matcher(result).replaceAll(match -> Matcher.quoteReplacement(LocalDateTime.now()
                 .plusYears(Long.parseLong(match.group(3)))

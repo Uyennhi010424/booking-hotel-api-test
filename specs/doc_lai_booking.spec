@@ -2,15 +2,17 @@
 
 Kiểm tra ai được xem thông tin booking: admin xem được, người lạ thì không.
 
-- Phòng `${:SC_roomId}` là phòng tạm, tự tạo trước và tự xóa sau mỗi scenario.
-- `ngày 10` là hôm nay cộng 10 ngày và 1 năm, để không trùng lịch người khác.
+- Phòng `"tạm"` là phòng do test tự tạo trước và tự xóa sau mỗi scenario.
+- `"ngày 10"` là hôm nay cộng 10 ngày và 1 năm, để không trùng lịch người khác. Các ngày khác tính tương tự.
+- Khách chuẩn là khách Trần Thị Mai, thông tin hợp lệ, không đặt cọc.
 - Booking A là booking được tạo trước ở phòng tạm, từ ngày 10 đến ngày 15.
+- Booking B là booking thứ hai ở phòng tạm, chỉ có ở scenario 57.
 
 Tags: api, booking
 
-* đăng nhập admin và lưu token vào biến ":SC_token"
-* tạo phòng tạm và lưu roomid vào biến ":SC_roomId"
-* tạo booking A ở phòng "${:SC_roomId}"
+* đăng nhập admin
+* tạo phòng tạm
+* tạo booking A ở phòng "tạm"
 
 ## 54. Khi đọc booking theo id bằng token hợp lệ
 
@@ -18,8 +20,8 @@ Admin đọc lại được đúng thông tin đã gửi. Hệ thống không tr
 
 Tags: STT-54, S2, A3, P3, success
 
-* đọc booking theo id ":SC_bookingA"
-* kiểm tra đọc đúng booking ":SC_bookingA" của phòng "${:SC_roomId}" từ "ngày 10" đến "ngày 15" cho khách chuẩn
+* đọc booking "A"
+* kiểm tra đọc đúng booking "A" của phòng "tạm" từ "ngày 10" đến "ngày 15" cho khách chuẩn
 * kiểm tra không có email và phone
 
 ## 55. Khi đọc booking không có token hoặc token sai
@@ -28,12 +30,12 @@ Người chưa đăng nhập hoặc dùng token giả không xem được bookin
 
 Tags: STT-55, S1, A1, P0, fail
 
-   |cookie   |
-   |---------|
-   |__SKIP__ |
-   |token=abc|
+   |trường hợp    |cookie   |
+   |--------------|---------|
+   |không có token|không gửi|
+   |token sai     |token=abc|
 
-* đọc booking theo id ":SC_bookingA" với cookie <cookie>
+* đọc booking "A" với cookie <cookie>
 * kiểm tra bị từ chối 401 hoặc 403 và không có dữ liệu khách
 
 ## 56. Khi id booking không tồn tại hoặc là chữ
@@ -42,12 +44,12 @@ Mã booking không có thật thì báo không tìm thấy.
 
 Tags: STT-56, S3, A3, P4, fail
 
-   |bookingId|
-   |---------|
-   |999999   |
-   |abc      |
+   |trường hợp      |mã booking|
+   |----------------|----------|
+   |mã không có thật|999999    |
+   |là chữ          |abc       |
 
-* đọc booking theo id <bookingId>
+* đọc booking <mã booking>
 * kiểm tra status bằng "404"
 
 ## 57. Khi lấy danh sách theo phòng bằng token hợp lệ
@@ -56,14 +58,22 @@ Phòng có 2 booking. Admin thấy đủ cả hai, đều của đúng phòng đ
 
 Tags: STT-57, S2, A3, P3, success
 
-* đặt thành công phòng "${:SC_roomId}" từ "ngày 18" đến "ngày 20" và lưu bookingId vào biến ":SC_bookingB"
-* lấy danh sách booking của phòng "${:SC_roomId}"
-* kiểm tra danh sách có đúng "2" booking và đều của phòng "${:SC_roomId}"
-* kiểm tra danh sách có booking ":SC_bookingA" của phòng "${:SC_roomId}" từ "ngày 10" đến "ngày 15" cho khách chuẩn
-* kiểm tra danh sách có booking ":SC_bookingB" của phòng "${:SC_roomId}" từ "ngày 18" đến "ngày 20" cho khách chuẩn
-* kiểm tra phòng "${:SC_roomId}" có đúng "2" booking
-* kiểm tra lịch phòng "${:SC_roomId}" có khoảng từ "ngày 10" đến "ngày 15"
-* kiểm tra lịch phòng "${:SC_roomId}" có khoảng từ "ngày 18" đến "ngày 20"
+Thêm booking thứ hai rồi lấy danh sách:
+
+* tạo booking B ở phòng "tạm" từ "ngày 18" đến "ngày 20"
+* lấy danh sách booking của phòng "tạm"
+
+Danh sách có đủ hai booking:
+
+* kiểm tra danh sách có đúng "2" booking và đều của phòng "tạm"
+* kiểm tra danh sách có booking "A" của phòng "tạm" từ "ngày 10" đến "ngày 15" cho khách chuẩn
+* kiểm tra danh sách có booking "B" của phòng "tạm" từ "ngày 18" đến "ngày 20" cho khách chuẩn
+
+Lịch phòng cũng có đủ hai khoảng ngày:
+
+* kiểm tra phòng "tạm" có đúng "2" booking
+* kiểm tra lịch phòng "tạm" có khoảng từ "ngày 10" đến "ngày 15"
+* kiểm tra lịch phòng "tạm" có khoảng từ "ngày 18" đến "ngày 20"
 
 ## 58. Khi lấy danh sách không có token hoặc token sai
 
@@ -71,13 +81,18 @@ Người chưa đăng nhập hoặc dùng token giả không lấy được danh
 
 Tags: STT-58, S1, A1, P0, fail
 
-   |cookie   |
-   |---------|
-   |__SKIP__ |
-   |token=abc|
+   |trường hợp    |cookie   |
+   |--------------|---------|
+   |không có token|không gửi|
+   |token sai     |token=abc|
 
-* lấy danh sách booking của phòng "${:SC_roomId}" với cookie <cookie>
+Lấy theo phòng:
+
+* lấy danh sách booking của phòng "tạm" với cookie <cookie>
 * kiểm tra bị từ chối 401 hoặc 403 và không có dữ liệu khách
+
+Lấy tất cả, không chọn phòng:
+
 * lấy danh sách booking không kèm roomid với cookie <cookie>
 * kiểm tra bị từ chối 401 hoặc 403 và không có dữ liệu khách
 
@@ -98,7 +113,7 @@ Admin không chọn phòng thì danh sách phải có cả booking A.
 Tags: STT-64, S3, A3, P4, success
 
 * lấy danh sách booking không kèm roomid
-* kiểm tra danh sách có booking ":SC_bookingA" của phòng "${:SC_roomId}" từ "ngày 10" đến "ngày 15" cho khách chuẩn
+* kiểm tra danh sách có booking "A" của phòng "tạm" từ "ngày 10" đến "ngày 15" cho khách chuẩn
 
 ___
 * dọn mọi booking do scenario tạo

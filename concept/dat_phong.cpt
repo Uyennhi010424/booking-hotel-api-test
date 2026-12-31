@@ -1,5 +1,6 @@
 # chuẩn bị đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn
-* đặt trường body "roomid" kiểu "json" là <phong>
+* đặt biến ":TMP_phong" bằng số phòng <phong>
+* đặt trường body "roomid" kiểu "json" là "${:TMP_phong}"
 * đặt trường body "firstname" kiểu "chuỗi" là "Mai"
 * đặt trường body "lastname" kiểu "chuỗi" là "Trần Thị"
 * đặt trường body "depositpaid" kiểu "json" là "false"
@@ -39,8 +40,8 @@
 * kiểm tra status bằng "201"
 * lưu "$.bookingid" vào biến <bien>
 
-# xóa đặt phòng với bookingId là <bookingId>
-* đặt biến ":TMP_bookingId" bằng <bookingId>
+# xóa booking <bookingId>
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
 * thêm header "Cookie" là "token=${:SC_token}"
 * gửi "DELETE" đến "/api/booking/${:TMP_bookingId}"
 * kiểm tra status bằng "202"
@@ -48,18 +49,46 @@
 # tạo booking A ở phòng <phong>
 * đặt thành công phòng <phong> từ "ngày 10" đến "ngày 15" và lưu bookingId vào biến ":SC_bookingA"
 
-# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn có đặt cọc <depositpaid>
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn với đặt cọc <depositpaid>
 * đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng trường "depositpaid" kiểu "json" là <depositpaid>
 
-# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn kèm bookingid <bookingId>
-* đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng trường "bookingid" kiểu "json" là <bookingId>
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn kèm mã booking <bookingId>
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
+* đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng trường "bookingid" kiểu "json" là "${:TMP_bookingId}"
 
 # đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng <truong> là <giaTri>
 * đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng trường <truong> kiểu "chuỗi" là <giaTri>
 
-# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn thêm trường <truong> có giá trị json <giaTri>
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn thêm trường <truong> là <giaTri>
 * đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng trường <truong> kiểu "json" là <giaTri>
 
-# xóa đặt phòng với bookingId là <bookingId> khi chưa đăng nhập
-* đặt biến ":TMP_bookingId" bằng <bookingId>
+# xóa booking <bookingId> khi chưa đăng nhập
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
 * gửi "DELETE" đến "/api/booking/${:TMP_bookingId}"
+
+# tạo booking B ở phòng <phong> từ <checkIn> đến <checkOut>
+* đặt thành công phòng <phong> từ <checkIn> đến <checkOut> và lưu bookingId vào biến ":SC_bookingB"
+
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách <lastname> <firstname> có điện thoại <phone>
+* đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách <lastname> <firstname> có email "mai.tran@example.com" và phone <phone>
+
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng không gửi <truong>
+* đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng <truong> là "không gửi"
+
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng <truong> là số <giaTri>
+* đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng trường <truong> kiểu "json" là <giaTri>
+
+# đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn nhưng <truongMot> là <giaTriMot> và <truongHai> là <giaTriHai>
+* chuẩn bị đặt phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn
+* đặt trường body <truongMot> kiểu "chuỗi" là <giaTriMot>
+* đặt trường body <truongHai> kiểu "chuỗi" là <giaTriHai>
+* gửi yêu cầu đặt phòng
+
+# gửi yêu cầu đặt phòng với body <body>
+* dùng body thô <body>
+* gửi yêu cầu đặt phòng
+
+# admin gửi <method> đến <duongDan> để đổi tên khách thành <ten>
+* thêm header "Cookie" là "token=${:SC_token}"
+* đặt trường body "firstname" kiểu "chuỗi" là <ten>
+* gửi <method> đến <duongDan>

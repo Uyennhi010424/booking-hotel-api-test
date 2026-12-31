@@ -11,8 +11,8 @@
 * kiểm tra status bằng "201"
 * lưu "$.roomid" vào biến <bien>
 
-# xóa phòng tạm <phong>
-* đặt biến ":TMP_phong" bằng <phong>
-* thêm header "Cookie" là "token=${:SC_token}"
-* gửi "DELETE" đến "/api/room/${:TMP_phong}"
-* kiểm tra status bằng "202"
+# tạo phòng tạm
+* tạo phòng tạm và lưu roomid vào biến ":SC_roomId"
+
+# tạo thêm phòng tạm 2
+* tạo phòng tạm và lưu roomid vào biến ":SC_roomId2"

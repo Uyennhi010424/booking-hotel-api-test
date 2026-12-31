@@ -1,4 +1,4 @@
-# kiểm tra đặt phòng <phong> từ <checkIn> đến <checkOut> thành công cho khách <lastname> <firstname> với đặt cọc <depositpaid>
+# kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách <lastname> <firstname> với đặt cọc <depositpaid>
 * kiểm tra status bằng "201"
 * kiểm tra header "Content-Type" chứa "application/json"
 * kiểm tra "$.bookingid" lớn hơn "0"
@@ -6,8 +6,8 @@
 * lưu "$.bookingid" vào biến ":SC_bookingId"
 * kiểm tra lịch phòng <phong> có khoảng từ <checkIn> đến <checkOut>
 
-# kiểm tra đặt phòng <phong> từ <checkIn> đến <checkOut> thành công cho khách chuẩn
-* kiểm tra đặt phòng <phong> từ <checkIn> đến <checkOut> thành công cho khách "Trần Thị" "Mai" với đặt cọc "false"
+# kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn
+* kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách "Trần Thị" "Mai" với đặt cọc "false"
 
 # kiểm tra lịch phòng <phong> có khoảng từ <checkIn> đến <checkOut>
 * đặt biến ":TMP_checkIn" bằng <checkIn>
@@ -28,27 +28,24 @@
 * kiểm tra "$.fieldErrors" chứa <thongBao>
 * kiểm tra phòng <phong> có đúng <soLuong> booking
 
-# kiểm tra bị từ chối 400 và phòng <phong> vẫn có <soLuong> booking
-* kiểm tra status bằng "400"
-* kiểm tra phòng <phong> có đúng <soLuong> booking
-
 # kiểm tra bị từ chối 409 và phòng <phong> vẫn có <soLuong> booking
 * kiểm tra status bằng "409"
 * kiểm tra phòng <phong> có đúng <soLuong> booking
 
 # kiểm tra phòng <phong> có trong danh sách phòng bận
-* đặt biến ":TMP_phong" bằng <phong>
+* đặt biến ":TMP_phong" bằng số phòng <phong>
 * kiểm tra status bằng "200"
 * kiểm tra "$[?(@.roomid==${:TMP_phong})]" có "1" phần tử
 
 # kiểm tra phòng <phong> không có trong danh sách phòng bận
-* đặt biến ":TMP_phong" bằng <phong>
+* đặt biến ":TMP_phong" bằng số phòng <phong>
 * kiểm tra status bằng "200"
 * kiểm tra "$[?(@.roomid==${:TMP_phong})]" có "0" phần tử
 
 # kiểm tra booking ở <goc> là của phòng <phong> từ <checkIn> đến <checkOut> cho khách <lastname> <firstname> với đặt cọc <depositpaid>
 * đặt biến ":TMP_goc" bằng <goc>
-* kiểm tra "${:TMP_goc}.roomid" bằng <phong>
+* đặt biến ":TMP_phong" bằng số phòng <phong>
+* kiểm tra "${:TMP_goc}.roomid" bằng "${:TMP_phong}"
 * kiểm tra "${:TMP_goc}.firstname" bằng <firstname>
 * kiểm tra "${:TMP_goc}.lastname" bằng <lastname>
 * kiểm tra "${:TMP_goc}.depositpaid" bằng <depositpaid>
@@ -61,8 +58,9 @@
 * kiểm tra không có trường "$..bookingid"
 
 # kiểm tra thông tin phòng <phong> đầy đủ và đúng kiểu
+* đặt biến ":TMP_phong" bằng số phòng <phong>
 * kiểm tra status bằng "200"
-* kiểm tra "$.roomid" bằng <phong>
+* kiểm tra "$.roomid" bằng "${:TMP_phong}"
 * kiểm tra "$.roomName" có kiểu "chuỗi"
 * kiểm tra "$.roomName" khớp mẫu ".*[^ ].*"
 * kiểm tra "$.type" khớp mẫu "^(Single|Double|Twin|Family|Suite)$"
@@ -105,8 +103,9 @@
 # kiểm tra không tạo booking
 * kiểm tra không có trường "$.bookingid"
 
-# kiểm tra mã booking mới khác <bookingId>
-* kiểm tra "$.bookingid" khác <bookingId>
+# kiểm tra mã booking mới khác booking <bookingId>
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
+* kiểm tra "$.bookingid" khác "${:TMP_bookingId}"
 
 # kiểm tra không có tên khách
 * kiểm tra không có trường "$..firstname"
@@ -128,26 +127,27 @@
 * kiểm tra "$[*].roomid" khớp mẫu "^(?!.*[^0-9]([0-9]+)[^0-9](.*[^0-9])?\\1[^0-9]).*$"
 
 # kiểm tra đọc đúng booking <bookingId> của phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
 * kiểm tra status bằng "200"
-* kiểm tra "$.bookingid" bằng <bookingId>
+* kiểm tra "$.bookingid" bằng "${:TMP_bookingId}"
 * kiểm tra booking ở "$" là của phòng <phong> từ <checkIn> đến <checkOut> cho khách "Trần Thị" "Mai" với đặt cọc "false"
 
 # kiểm tra danh sách có đúng <soLuong> booking và đều của phòng <phong>
-* đặt biến ":TMP_phong" bằng <phong>
+* đặt biến ":TMP_phong" bằng số phòng <phong>
 * kiểm tra status bằng "200"
 * kiểm tra "$.bookings" có <soLuong> phần tử
 * kiểm tra "$.bookings[?(@.roomid==${:TMP_phong})]" có <soLuong> phần tử
 
 # kiểm tra danh sách có booking <bookingId> của phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn
-* đặt biến ":TMP_bookingId" bằng <bookingId>
-* đặt biến ":TMP_phong" bằng <phong>
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
+* đặt biến ":TMP_phong" bằng số phòng <phong>
 * đặt biến ":TMP_checkIn" bằng <checkIn>
 * đặt biến ":TMP_checkOut" bằng <checkOut>
 * kiểm tra status bằng "200"
 * kiểm tra "$.bookings[?(@.bookingid==${:TMP_bookingId} && @.roomid==${:TMP_phong} && @.firstname=='Mai' && @.lastname=='Trần Thị' && @.depositpaid==false && @.bookingdates.checkin=='${:TMP_checkIn}' && @.bookingdates.checkout=='${:TMP_checkOut}')]" có "1" phần tử
 
 # kiểm tra danh sách không có booking <bookingId>
-* đặt biến ":TMP_bookingId" bằng <bookingId>
+* đặt biến ":TMP_bookingId" bằng mã booking <bookingId>
 * kiểm tra status bằng "200"
 * kiểm tra "$.bookings[?(@.bookingid==${:TMP_bookingId})]" có "0" phần tử
 
@@ -160,3 +160,9 @@
 # kiểm tra thông tin phòng <phong> không đổi
 * tra phòng <phong>
 * kiểm tra "$" bằng ":SC_phongTruoc"
+
+# kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách chuẩn với đặt cọc <depositpaid>
+* kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách "Trần Thị" "Mai" với đặt cọc <depositpaid>
+
+# kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách <lastname> <firstname>
+* kiểm tra đặt thành công phòng <phong> từ <checkIn> đến <checkOut> cho khách <lastname> <firstname> với đặt cọc "false"
