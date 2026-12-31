@@ -24,6 +24,16 @@ header.top .project { font-size: 1.15rem; }
 .details .bang-api td.so { width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
 .details .bang-api td.co-loi { background: var(--truot-nen); color: var(--truot); font-weight: 600; }
 .details .bang-api tfoot td { background: #f0f0f0; font-weight: 700; }
+.details .bang-de-xuat th { text-align: left; }
+.details .dieu-kien { margin: 0 0 12px; padding-left: 22px; list-style: decimal; }
+.details .bang-de-xuat td { width: 45%; vertical-align: top; }
+.details .bang-de-xuat td:first-child { width: 10%; text-align: center; }
+.details .ten-nhom { margin: 18px 0 8px; font-size: 16px; }
+.ket-luan { padding: 12px 16px; border-left: 5px solid #999; background: #f0f0f0; }
+.ket-luan.fail { border-color: #e73e48; background: var(--truot-nen); }
+.ket-luan.pass { border-color: #27caa9; background: #dff6f0; }
+.ket-luan strong { font-size: 1.15rem; }
+.details .ket-luan p { margin: 2px 0 0; }
 .bang-api button { padding: 0; border: 0; background: none; text-align: left; white-space: pre-wrap; }
 .bang-api button:hover { color: var(--xanh); text-decoration: underline; }
 .details button, .loc input { font: inherit; color: inherit; cursor: pointer; }

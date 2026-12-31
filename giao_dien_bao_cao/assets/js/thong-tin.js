@@ -16,6 +16,34 @@ window.THONG_TIN = {
     { ten: 'Tích hợp: Xóa rồi đặt lại', api: 'DELETE → summary → POST', stt: [62] },
     { ten: 'Kiểm tra chung cho nhiều API', api: 'Sai method, token sai', stt: [34, 53] }
   ],
+  deXuat: [
+    { ten: 'Phải sửa trước khi phát hành', muc: [
+      { stt: 47, loi: 'Tra lịch với roomid là "1 OR 1=1" thì web trả 200 và lộ lịch của mọi phòng, không cần đăng nhập', sua: 'roomid không phải số nguyên dương thì trả 400. Truyền roomid vào câu SQL bằng tham số, không ghép chuỗi' },
+      { stt: 59, loi: 'Lấy danh sách booking với roomid là "1 OR 1=1" thì web trả 200, lộ booking và tên khách của nhiều phòng (đã đăng nhập admin)', sua: 'Sửa giống scenario 47, ở API GET /api/booking' },
+      { stt: 13, loi: 'Phòng đã có booking A từ ngày 10 đến 15. Gửi yêu cầu cùng ngày, kèm bookingid của A thì vẫn đặt được (201), phòng có 2 booking trùng ngày', sua: 'Bỏ qua bookingid khi tạo booking. Trùng lịch thì luôn trả 409' },
+      { stt: 39, loi: 'Gửi Accept là application/xml thì web báo 406 nhưng booking vẫn được lưu', sua: 'Kiểm tra Accept trước khi lưu. Đã trả 406 thì không lưu booking' },
+      { stt: 31, loi: 'Email 255 ký tự vẫn đặt được (201). Email 256 ký tự thì web báo 500 nhưng booking vẫn được lưu', sua: 'Email dài hơn 254 ký tự thì trả 400 trước khi lưu. Gặp lỗi 500 thì phải hủy booking vừa lưu' },
+      { stt: 49, loi: 'Phòng có booking từ ngày 10 đến 15. Tra phòng bận từ ngày 11 đến 13, 8 đến 12 hoặc 13 đến 18 đều không thấy phòng này', sua: 'Tính phòng là bận khi ngày nhận của booking trước ngày trả cần tra, và ngày trả của booking sau ngày nhận cần tra' },
+      { stt: 14, loi: 'Đặt phòng số 999999 không tồn tại vẫn được (201)', sua: 'Kiểm tra phòng trước khi lưu. Không có phòng thì trả 404 và không lưu booking' }
+    ] },
+    { ten: 'Cần người phụ trách nghiệp vụ chốt', muc: [
+      { stt: 5, loi: 'Khách A nhận phòng ngày 10. Khách mới ở từ ngày 8 và trả phòng đúng ngày 10 thì bị từ chối (409)', sua: 'Chốt: có cho hai khách trả và nhận phòng trong cùng một ngày không? Nếu có, trường hợp này phải trả 201' },
+      { stt: 25, loi: 'Không gửi phone vẫn đặt được (201), trong khi gửi phone rỗng thì bị từ chối (400)', sua: 'Chốt: phone có bắt buộc không? Nếu có, thiếu phone thì trả 400 và nêu tên trường phone' },
+      { stt: 27, loi: 'Không gửi email vẫn đặt được (201), trong khi gửi email rỗng thì bị từ chối (400)', sua: 'Chốt: email có bắt buộc không? Nếu có, thiếu email thì trả 400 và nêu tên trường email' },
+      { stt: 63, loi: 'Không gửi depositpaid vẫn đặt được (201) và bị lưu là chưa đặt cọc, trong khi gửi null thì bị từ chối (400)', sua: 'Chốt: depositpaid có bắt buộc không? Nếu có, thiếu thì trả 400. Nếu không, ghi rõ mặc định là chưa đặt cọc' }
+    ] },
+    { ten: 'Có thể sửa sau', muc: [
+      { stt: 16, loi: 'Đặt trùng lịch bị từ chối (409) nhưng web không kèm nội dung nào', sua: 'Trả 409 kèm trường error, ví dụ "Phòng đã có người đặt trong những ngày này"' },
+      { stt: 18, loi: 'Không gửi phần bookingdates thì web báo 500', sua: 'Trả 400 và nêu thiếu bookingdates' },
+      { stt: 30, loi: 'Email "huỳ@example.com" và "huy@example" vẫn đặt được (201)', sua: 'Trả 400 khi email có chữ có dấu, hoặc tên miền không có đuôi như .com' },
+      { stt: 33, loi: 'Gửi firstname "ab" thì bị từ chối đúng (400), nhưng thông báo lộ com.automationintesting và SQLException', sua: 'Chỉ trả tên trường sai và lý do, bỏ tên class và SQL' },
+      { stt: 38, loi: 'Gửi roomid là số lẻ thì web tự bỏ phần lẻ, gửi firstname là số 12345 thì web tự đổi thành chữ. Cả hai đều đặt được (201)', sua: 'Trả 400 khi roomid không phải số nguyên hoặc firstname không phải chữ' },
+      { stt: 41, loi: 'Tra phòng số 999999 và số 0 thì web báo 500', sua: 'Trả 404, báo không tìm thấy phòng' },
+      { stt: 46, loi: 'Tra lịch với roomid là "abc" thì web báo 500', sua: 'Trả 400, báo roomid phải là số' },
+      { stt: 51, loi: 'Tra phòng bận với ngày nhận hoặc ngày trả là "abc" thì web báo 500', sua: 'Trả 400, báo ngày phải theo dạng năm-tháng-ngày' },
+      { stt: 52, loi: 'Tra phòng bận với ngày trả bằng hoặc trước ngày nhận thì web vẫn trả 200, danh sách trống', sua: 'Trả 400, báo ngày trả phải sau ngày nhận' }
+    ] }
+  ],
   mongDoi: {
     1: 'Đặt được, dù có hay không đặt cọc',
     2: 'Đặt được; lịch phòng tăng từ 0 lên 1 booking',

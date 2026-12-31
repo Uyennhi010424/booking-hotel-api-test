@@ -26,11 +26,60 @@
 
 - Bảng đếm theo scenario. Một scenario có thể thử nhiều dữ liệu, chỉ cần một dữ liệu sai là cả scenario tính Fail. Tổng cộng 156 lượt: 128 đạt, 28 không đạt.
 - Cả 20 scenario Fail đều do web làm sai, không phải do script.
-- Tính theo file Word: 105 Pass, 25 Fail, 4 Chưa chạy trên 134 STT (xem phần 4).
+- Tính theo file Word: 105 Pass, 25 Fail, 4 Chưa chạy trên 134 STT (xem phần 5).
 
-## 2. Các lỗi tìm được
+## 2. Kết luận và đề xuất
 
-P0 là nặng nhất, P3 là nhẹ nhất. Minh chứng của từng lỗi nằm ở phần 5.
+**Kết luận: chưa nên cho phát hành tính năng Tạo Booking.** Còn 7 lỗi phải sửa trước: scenario 47, 59, 13, 39, 31, 49, 14.
+
+### Phải sửa trước khi phát hành
+
+| Scenario | Web đang làm gì                                                                                                                           | Đề xuất                                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 47       | Tra lịch với roomid là "1 OR 1=1" thì web trả 200 và lộ lịch của mọi phòng, không cần đăng nhập                                           | roomid không phải số nguyên dương thì trả 400. Truyền roomid vào câu SQL bằng tham số, không ghép chuỗi           |
+| 59       | Lấy danh sách booking với roomid là "1 OR 1=1" thì web trả 200, lộ booking và tên khách của nhiều phòng (đã đăng nhập admin)              | Sửa giống scenario 47, ở API GET /api/booking                                                                     |
+| 13       | Phòng đã có booking A từ ngày 10 đến 15. Gửi yêu cầu cùng ngày, kèm bookingid của A thì vẫn đặt được (201), phòng có 2 booking trùng ngày | Bỏ qua bookingid khi tạo booking. Trùng lịch thì luôn trả 409                                                     |
+| 39       | Gửi Accept là application/xml thì web báo 406 nhưng booking vẫn được lưu                                                                  | Kiểm tra Accept trước khi lưu. Đã trả 406 thì không lưu booking                                                   |
+| 31       | Email 255 ký tự vẫn đặt được (201). Email 256 ký tự thì web báo 500 nhưng booking vẫn được lưu                                            | Email dài hơn 254 ký tự thì trả 400 trước khi lưu. Gặp lỗi 500 thì phải hủy booking vừa lưu                       |
+| 49       | Phòng có booking từ ngày 10 đến 15. Tra phòng bận từ ngày 11 đến 13, 8 đến 12 hoặc 13 đến 18 đều không thấy phòng này                     | Tính phòng là bận khi ngày nhận của booking trước ngày trả cần tra, và ngày trả của booking sau ngày nhận cần tra |
+| 14       | Đặt phòng số 999999 không tồn tại vẫn được (201)                                                                                          | Kiểm tra phòng trước khi lưu. Không có phòng thì trả 404 và không lưu booking                                     |
+
+### Cần người phụ trách nghiệp vụ chốt
+
+| Scenario | Web đang làm gì                                                                                             | Đề xuất                                                                                                    |
+| -------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 5        | Khách A nhận phòng ngày 10. Khách mới ở từ ngày 8 và trả phòng đúng ngày 10 thì bị từ chối (409)            | Chốt: có cho hai khách trả và nhận phòng trong cùng một ngày không? Nếu có, trường hợp này phải trả 201    |
+| 25       | Không gửi phone vẫn đặt được (201), trong khi gửi phone rỗng thì bị từ chối (400)                           | Chốt: phone có bắt buộc không? Nếu có, thiếu phone thì trả 400 và nêu tên trường phone                     |
+| 27       | Không gửi email vẫn đặt được (201), trong khi gửi email rỗng thì bị từ chối (400)                           | Chốt: email có bắt buộc không? Nếu có, thiếu email thì trả 400 và nêu tên trường email                     |
+| 63       | Không gửi depositpaid vẫn đặt được (201) và bị lưu là chưa đặt cọc, trong khi gửi null thì bị từ chối (400) | Chốt: depositpaid có bắt buộc không? Nếu có, thiếu thì trả 400. Nếu không, ghi rõ mặc định là chưa đặt cọc |
+
+### Có thể sửa sau
+
+| Scenario | Web đang làm gì                                                                                                          | Đề xuất                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 16       | Đặt trùng lịch bị từ chối (409) nhưng web không kèm nội dung nào                                                         | Trả 409 kèm trường error, ví dụ "Phòng đã có người đặt trong những ngày này" |
+| 18       | Không gửi phần bookingdates thì web báo 500                                                                              | Trả 400 và nêu thiếu bookingdates                                            |
+| 30       | Email "huỳ@example.com" và "huy@example" vẫn đặt được (201)                                                              | Trả 400 khi email có chữ có dấu, hoặc tên miền không có đuôi như .com        |
+| 33       | Gửi firstname "ab" thì bị từ chối đúng (400), nhưng thông báo lộ com.automationintesting và SQLException                 | Chỉ trả tên trường sai và lý do, bỏ tên class và SQL                         |
+| 38       | Gửi roomid là số lẻ thì web tự bỏ phần lẻ, gửi firstname là số 12345 thì web tự đổi thành chữ. Cả hai đều đặt được (201) | Trả 400 khi roomid không phải số nguyên hoặc firstname không phải chữ        |
+| 41       | Tra phòng số 999999 và số 0 thì web báo 500                                                                              | Trả 404, báo không tìm thấy phòng                                            |
+| 46       | Tra lịch với roomid là "abc" thì web báo 500                                                                             | Trả 400, báo roomid phải là số                                               |
+| 51       | Tra phòng bận với ngày nhận hoặc ngày trả là "abc" thì web báo 500                                                       | Trả 400, báo ngày phải theo dạng năm-tháng-ngày                              |
+| 52       | Tra phòng bận với ngày trả bằng hoặc trước ngày nhận thì web vẫn trả 200, danh sách trống                                | Trả 400, báo ngày trả phải sau ngày nhận                                     |
+
+Lỗi 59 ở mức P3 nhưng vẫn phải sửa trước, vì cùng kiểu với lỗi P0 số 47 và lộ cả tên khách.
+
+### Điều kiện để phát hành
+
+1. Scenario 47, 59, 13, 39, 31, 49, 14 đều Pass.
+2. Có câu trả lời cho scenario 5, 25, 27, 63, và web làm đúng theo câu trả lời đó.
+3. Chạy lại đủ 65 scenario, không có Fail nào ngoài nhóm "Có thể sửa sau".
+
+Đây là đề xuất của QC. Trưởng nhóm hoặc người phụ trách sản phẩm quyết định cuối cùng.
+
+## 3. Các lỗi tìm được
+
+P0 là nặng nhất, P3 là nhẹ nhất. Minh chứng của từng lỗi nằm ở phần 6.
 
 | Mức | STT | Lỗi                                                            | Mong đợi                                               | Thực tế                                                                                       |
 | --- | --: | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -55,7 +104,7 @@ P0 là nặng nhất, P3 là nhẹ nhất. Minh chứng của từng lỗi nằm
 | P3  |  59 | SQL injection ở danh sách booking (cần đăng nhập)              | Từ chối (400); không trả booking nào                   | Vẫn trả về (200); lộ booking của nhiều phòng                                                  |
 | P3  |  63 | Không gửi depositpaid vẫn đặt được                             | Từ chối (400); không lưu booking                       | Không gửi: vẫn đặt được (201). Gửi null: đạt (400)                                            |
 
-## 3. Bảng 1: Kết quả theo scenario
+## 4. Bảng 1: Kết quả theo scenario
 
 - **Đặt được** nghĩa là: web trả 201, thông tin trả về đúng như đã gửi và lịch phòng có thêm khoảng ngày đó.
 - **Booking A** là booking đặt trước ở phòng tạm, từ ngày 10 đến ngày 15.
@@ -199,7 +248,7 @@ File: [luong_dat_phong.spec](specs/luong_dat_phong.spec)
 |  61 | Yêu cầu bị từ chối thì dữ liệu không đổi | Cả 3 yêu cầu bị từ chối; booking A giữ nguyên | 409, 409, 400; vẫn đúng 1 booking là A | ✅ Pass | Có           |
 |  62 | Xóa booking thì đặt lại được             | Admin xóa được; sau đó đặt lại được           | 403, 202, lịch trống, 201              | ✅ Pass | Có           |
 
-## 4. Bảng 2: Kết quả theo file Word
+## 5. Bảng 2: Kết quả theo file Word
 
 Đủ 134 STT, để chép vào cột "Kết quả" của file Word.
 
@@ -350,7 +399,7 @@ File: [luong_dat_phong.spec](specs/luong_dat_phong.spec)
 
 **STT 111:** kiểm "bị từ chối thì không lưu gì". Scenario 61 đạt. Scenario 39 (báo 406) và scenario 31 (email 256 ký tự, báo 500) báo lỗi nhưng vẫn lưu booking, nên tính là Fail.
 
-## 5. Minh chứng của từng lỗi
+## 6. Minh chứng của từng lỗi
 
 Dữ liệu thật lấy từ `logs/api-evidence.log`, lượt chạy 31/12/2026 lúc 10:22.
 
@@ -629,7 +678,7 @@ Gửi đi:     POST /api/booking
 Web trả về: 201 {"booking":{"bookingdates":{"checkin":"2028-01-10","checkout":"2028-01-12"},"bookingid":43,"depositpaid":false,"firstname":"Mai","lastname":"Trần Thị","roomid":67},"bookingid":43}
 ```
 
-## 6. Ghi chú
+## 7. Ghi chú
 
 - **Khác cột Dự kiến:** không có scenario nào trái dự kiến. Scenario 38 ghi "chưa chắc", kết quả thật là 201 ở cả 2 trường hợp.
 - **Mong đợi theo file Word:** Phụ lục quy định khi hai bên khác nhau thì theo Word. Vì vậy scenario 14 và 42 kiểm 4xx, scenario 19 kiểm 400 hoặc 409, scenario 45 nhận cả 404 lẫn lịch trống, scenario 55 và 58 kiểm 401 hoặc 403.

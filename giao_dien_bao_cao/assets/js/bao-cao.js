@@ -234,6 +234,40 @@
     });
   }
 
+  function advice(top, items, notRun, fresh) {
+    var failed = items.filter(function (g) { return g.result === 'fail'; }).map(function (g) { return g.number; });
+    var parts = INFO.deXuat.map(function (d) {
+      return { name: d.ten, rows: d.muc.map(function (m) {
+        return { stt: m.stt, bug: m.loi, fix: m.sua };
+      }).filter(function (m) { return failed.indexOf(m.stt) >= 0; }) };
+    });
+    var ids = function (d) { return d.rows.map(function (m) { return m.stt; }).join(', '); };
+    var verdict = parts[0].rows.length ? ['fail', 'Chưa nên cho phát hành', 'Còn ' + parts[0].rows.length + ' lỗi phải sửa trước: scenario ' + ids(parts[0]) + '.']
+      : fresh.length ? ['skip', 'Chưa đủ căn cứ để kết luận', 'Có scenario Fail chưa rõ nguyên nhân, cần xem lại: ' + fresh.map(function (g) { return g.number; }).join(', ') + '.']
+      : notRun ? ['skip', 'Chưa đủ căn cứ để kết luận', 'Còn ' + notRun + ' scenario chưa chạy.']
+      : parts[1].rows.length ? ['skip', 'Chờ chốt nghiệp vụ rồi mới phát hành', 'Còn ' + parts[1].rows.length + ' điểm chưa chốt: scenario ' + ids(parts[1]) + '.']
+      : ['pass', 'Có thể cho phát hành', failed.length ? 'Chỉ còn lỗi có thể sửa sau: scenario ' + failed.join(', ') + '.' : 'Tất cả scenario đều Pass.'];
+    top.appendChild(el('h2', '', '2. Kết luận và đề xuất'));
+    top.appendChild(add(el('div', 'ket-luan ' + verdict[0]), el('strong', '', verdict[1]), el('p', '', verdict[2])));
+    parts.forEach(function (d) {
+      if (!d.rows.length) { return; }
+      var table = add(el('table', 'bang-api bang-de-xuat'), headRow(['Scenario', 'Web đang làm gì', 'Đề xuất']));
+      var body = el('tbody');
+      d.rows.forEach(function (m) { body.appendChild(add(el('tr'), el('td', '', String(m.stt)), el('td', '', m.bug), el('td', '', m.fix))); });
+      add(top, el('h3', 'ten-nhom', d.name), add(el('div', 'cuon'), add(table, body)));
+    });
+    if (verdict[0] !== 'pass') {
+      var needs = [];
+      if (parts[0].rows.length) { needs.push('Scenario ' + ids(parts[0]) + ' đều Pass.'); }
+      if (parts[1].rows.length) { needs.push('Có câu trả lời cho scenario ' + ids(parts[1]) + ', và web làm đúng theo câu trả lời đó.'); }
+      needs.push('Chạy lại đủ ' + (items.length + notRun) + ' scenario, không có Fail nào ngoài nhóm "' + parts[2].name + '".');
+      var list = el('ol', 'dieu-kien');
+      needs.forEach(function (n) { list.appendChild(el('li', '', n)); });
+      add(top, el('h3', 'ten-nhom', 'Điều kiện để phát hành'), list);
+    }
+    top.appendChild(el('p', 'mo', 'Đây là đề xuất của QC. Trưởng nhóm hoặc người phụ trách sản phẩm quyết định cuối cùng.'));
+  }
+
   function index() {
     var items = [];
     var errors = [];
@@ -293,8 +327,10 @@
         : 'Cả ' + sum[2] + ' scenario Fail đều là lỗi của web đã ghi nhận từ trước.'));
     }
 
+    advice(top, items, sum[3], fresh);
+
     var list = document.getElementById('ds');
-    var title = el('h2', '', '2. Chi tiết và minh chứng');
+    var title = el('h2', '', '3. Chi tiết và minh chứng');
     title.id = 'muc-2';
     var tools = el('div', 'loc');
     var buttons = [['fail', 'Fail (' + sum[2] + ')'], ['pass', 'Pass (' + sum[1] + ')'], [null, 'Tất cả (' + items.length + ')']].map(function (b) {
