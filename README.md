@@ -6,7 +6,7 @@ Bộ test tự động gọi API của https://automationintesting.online và ki
 
 1. Cài JDK 11 trở lên, Maven và Gauge.
 2. Cài plugin Java cho Gauge: `gauge install java`
-3. Tạo file `env/default/admin.properties` với nội dung dưới đây. Đây là tài khoản demo công khai của web, file này không đưa lên git.
+3. Tạo file `env/default/admin.properties` theo mẫu dưới đây, thay phần trong ngoặc nhọn bằng tài khoản admin của web. Chưa có tài khoản thì hỏi người phụ trách bộ test. File này đã nằm trong `.gitignore`, không đưa lên git và không ghi tài khoản thật vào README.
 
 ```
 adminUsername = <tên đăng nhập>
